@@ -1,9 +1,8 @@
 import pytest
-import requests
 
-from data import REQUEST_TIMEOUT
-from helpers import create_courier, delete_courier, generate_courier_payload
-from urls import CANCEL_ORDER_URL
+from helpers import generate_courier_payload
+from methods.courier_methods import CourierMethods
+from methods.order_methods import OrderMethods
 
 
 @pytest.fixture
@@ -11,14 +10,15 @@ def courier_payload():
     """Данные нового курьера. После теста курьер удаляется."""
     payload = generate_courier_payload()
     yield payload
-    delete_courier(payload)
+    credentials = {'login': payload['login'], 'password': payload['password']}
+    courier_id = CourierMethods.login_courier(credentials).json().get('id')
+    CourierMethods.delete_courier(courier_id)
 
 
 @pytest.fixture
 def registered_courier(courier_payload):
     """Курьер, зарегистрированный до начала теста."""
-    response = create_courier(courier_payload)
-    assert response.status_code == 201, f'Не удалось подготовить курьера: {response.text}'
+    CourierMethods.create_courier(courier_payload)
     return courier_payload
 
 
@@ -28,4 +28,4 @@ def created_tracks():
     tracks = []
     yield tracks
     for track in tracks:
-        requests.put(CANCEL_ORDER_URL, params={'track': track}, timeout=REQUEST_TIMEOUT)
+        OrderMethods.cancel_order(track)

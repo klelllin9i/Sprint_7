@@ -3,7 +3,8 @@ import pytest
 import requests
 
 import data
-from helpers import generate_courier_payload, generate_random_string, login_courier
+from helpers import generate_courier_payload, generate_random_string
+from methods.courier_methods import CourierMethods
 
 
 @allure.feature('Логин курьера')
@@ -16,7 +17,7 @@ class TestLoginCourier:
             'password': registered_courier['password'],
         }
 
-        response = login_courier(payload)
+        response = CourierMethods.login_courier(payload)
 
         assert response.status_code == 200
         assert isinstance(response.json().get('id'), int)
@@ -30,7 +31,7 @@ class TestLoginCourier:
         }
         payload[field] = generate_random_string(12)
 
-        response = login_courier(payload)
+        response = CourierMethods.login_courier(payload)
 
         assert response.status_code == data.ACCOUNT_NOT_FOUND_CODE
         assert response.json()['message'] == data.ACCOUNT_NOT_FOUND
@@ -53,7 +54,7 @@ class TestLoginCourier:
         }
         del payload[field]
 
-        response = login_courier(payload)
+        response = CourierMethods.login_courier(payload)
 
         assert response.status_code == 400
         assert response.json()['message'] == data.NOT_ENOUGH_DATA_TO_LOGIN
@@ -63,7 +64,7 @@ class TestLoginCourier:
         payload = generate_courier_payload()
         del payload['firstName']
 
-        response = login_courier(payload)
+        response = CourierMethods.login_courier(payload)
 
         assert response.status_code == data.ACCOUNT_NOT_FOUND_CODE
         assert response.json()['message'] == data.ACCOUNT_NOT_FOUND
